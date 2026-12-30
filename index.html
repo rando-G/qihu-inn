@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5eee2">
+<title>栖湖小筑 · 湖畔家庭民宿</title>
+<meta name="description" content="栖湖小筑，雾湖西岸一家开了二十年的家庭民宿。四间房，手作早餐，推窗见湖。">
+<link rel="stylesheet" href="style.css">
+<style>
+/* 聊天输入区（避免被全局 form 样式影响，用 div 实现） */
+.chat-foot{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:8px;margin-top:-1px}
+.chat-foot input{flex:1;min-width:0;padding:7px 10px;font-size:13px}
+.chat-foot button{border:none;background:var(--accent);color:#fff;border-radius:4px;padding:0 12px;font:inherit;font-size:12.5px;cursor:pointer}
+#chat .body{border-radius:0}
+#chat.min .chat-foot{display:none}
+#chat.min .head{border-radius:12px}
+#chat .head .x{margin-left:auto;font-size:12px;opacity:.6}
+</style>
+</head>
+<body>
+
+<!-- 加载 -->
+<div id="loader">
+  <div class="mark">栖湖小筑</div>
+  <div class="bar"><i id="loader-bar"></i></div>
+  <div class="txt" id="loader-txt">正在烧开水……</div>
+</div>
+
+<canvas id="grain" width="160" height="90"></canvas>
+<div id="fog"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<!-- 公告条 -->
+<div class="notice"><div class="track" id="notice-track"></div></div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home">
+      <div class="seal">栖</div>
+      <div><b>栖湖小筑</b><small>Lakeside Inn · Since 2006</small></div>
+    </a>
+    <nav>
+      <a href="#home" data-alt="回不去">首页</a>
+      <a href="#about" data-alt="她">关于</a>
+      <a href="#rooms" data-alt="房间里">客房</a>
+      <a href="#reviews" data-alt="他们">评价</a>
+      <a href="#rules" data-alt="规则">须知</a>
+      <a href="#book" data-alt="留下">预订</a>
+    </nav>
+    <div class="online"><i id="online-dot"></i><span class="lbl">正在浏览：</span><span id="online">1 人</span></div>
+  </div>
+  <div id="waterline"></div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Welcome<em>雾湖西岸 13 号</em></div>
+      <h1 id="hero-title" data-alt="在湖边，<span>留下来。</span>">在湖边，<span>慢下来。</span></h1>
+      <p class="lead" id="hero-sub">栖湖小筑是一家开了二十年的家庭民宿，坐落在雾湖西岸。我们只有四间房，所以每一位来过的客人，我们都记得。</p>
+      <div class="ctas">
+        <a href="#book" class="btn">立即预订 <span>→</span></a>
+        <a href="#rooms" class="btn ghost">看看房间</a>
+      </div>
+      <div class="stats">
+        <div><b>3,218</b>接待住客</div>
+        <div><b>100%</b>好评率</div>
+        <div><b id="return-rate">100%</b>回头率</div>
+      </div>
+    </div>
+    <div class="photo-frame reveal">
+      <div class="photo" id="hero-photo"></div>
+      <div class="weather">雾湖 · 今日<br><b>4°C</b> 有雾<br>能见度 <span class="vis" id="vis">3.2 km</span></div>
+      <div class="stamp" id="stamp">二十年<br>家庭民宿<br>· 2006 ·</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="features">
+  <div class="wrap">
+    <div class="feat reveal">
+      <div>
+        <svg viewBox="0 0 32 32"><path d="M2 22c4-3 8-3 12 0s8 3 12 0 4-2 4-2M2 27c4-3 8-3 12 0s8 3 12 0"/><path d="M6 17 13 8l5 6 3-3 5 6"/></svg>
+        <h4>推窗见湖</h4><p>每间房都朝向雾湖，清晨起雾的时候最美。</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 32 32"><path d="M5 15h22a11 11 0 0 1-22 0Z"/><path d="M11 10c0-2 2-2 2-4M16 10c0-2 2-2 2-4M21 10c0-2 2-2 2-4"/></svg>
+        <h4>手作早餐</h4><p>陈阿姨每天五点起床，按人数现做。</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 32 32"><path d="M3 20h26l-4 6H7Z"/><path d="M16 20V5l8 11h-8"/></svg>
+        <h4>码头小船</h4><p>可免费借用，船桨请放回原位。</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 32 32"><path d="M22 5a11 11 0 1 0 5 16A9 9 0 0 1 22 5Z"/></svg>
+        <h4 data-alt="不安静">安静</h4><p>夜里只能听见湖水的声音。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <div class="eyebrow">Our Story<em>老板娘的话</em></div>
+    <h2>二十年，只做一件事</h2>
+    <p class="sub">把每一位客人，当成家里人。</p>
+    <div class="about">
+      <div class="portrait reveal">
+        <div class="ph" id="portrait"></div>
+        <div class="cap" id="portrait-cap">陈阿姨 · 摄于 2006 年开业那天</div>
+      </div>
+      <div>
+        <div class="letter reveal">
+          <p>我和我先生在这里住了大半辈子。他走得早，可我总觉得他还在——每天早上，码头边那条小船都被人擦得干干净净，船桨也摆回原位。</p>
+          <p>早饭是我亲手做的：现磨豆浆、桂花糕、湖里刚捞的小鱼。客人们总说，这里比家还像家。</p>
+          <p>我们不追求生意多大。只希望每一位来过的人，都把这里当成自己的家。</p>
+          <p>不想走，也可以不走。</p>
+          <div class="sign">—— 陈阿姨</div>
+        </div>
+        <div class="timeline reveal">
+          <div><b>2006</b>栖湖小筑开业，那时只有三间房。</div>
+          <div><b>2009</b>先生早上划船去湖心收网，那天雾很大，船自己漂回来了。</div>
+          <div><b>2013</b>重修码头，在码头边加盖了 4 号房，是先生生前画的图纸。</div>
+          <div><b>2019</b>4 号房暂停开放。原因不便说明。</div>
+          <div><b>2024</b>周先生一家第一次来，三口人。</div>
+          <div class="now" id="tl-now"><b>今天</b>你来了。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- ============ ROOMS ============ -->
+<section id="rooms">
+  <div class="wrap">
+    <div class="eyebrow">Rooms<em>客房</em></div>
+    <h2>四间房，四种湖景</h2>
+    <p class="sub">所有房间都含双人早餐。入住人数以前台清点为准。</p>
+    <div class="rooms">
+      <div class="room reveal"><div class="pic" id="rp1"></div>
+        <div class="info"><h3>1号房 · 山景大床房</h3>
+          <div class="tags"><span>25㎡</span><span>1.8m 大床</span><span>推窗见山</span></div>
+          <div class="row"><div class="price">¥368 <small>/ 晚</small></div><div class="left">今日已满</div></div></div></div>
+      <div class="room reveal"><div class="pic" id="rp2"></div>
+        <div class="info"><h3>2号房 · 湖景双床房</h3>
+          <div class="tags"><span>28㎡</span><span>双床</span><span>私人露台</span></div>
+          <div class="row"><div class="price">¥428 <small>/ 晚</small></div><div class="left">今日已满</div></div></div></div>
+      <div class="room reveal"><div class="pic" id="rp3"></div>
+        <div class="info"><h3>3号房 · 阁楼亲子房</h3>
+          <div class="tags"><span>32㎡</span><span>上下铺</span><span>适合带孩子</span></div>
+          <div class="row"><div class="price">¥498 <small>/ 晚</small></div><div class="left">今日已满</div></div></div></div>
+      <div class="room closed reveal" id="room4"><div class="pic" id="rp4"></div>
+        <div class="info"><h3>4号房 · 湖畔独立小屋</h3>
+          <div class="tags"><span>紧邻码头</span><span id="room4-desc">维修中，暂停开放</span></div>
+          <div class="row"><div class="price" id="room4-price">暂不可订</div><div class="left" id="room4-left">—</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BREAKFAST ============ -->
+<section id="breakfast">
+  <div class="wrap">
+    <div class="eyebrow">Breakfast<em>早餐</em></div>
+    <h2>陈阿姨的早饭</h2>
+    <p class="sub">每天七点半，一楼餐厅。食材来自湖边和后山。</p>
+    <div class="menu reveal">
+      <div class="item wrapc"><b>现磨豆浆</b><i></i><span>含</span><small>前一晚泡的黄豆，五点开始磨。</small></div>
+      <div class="item wrapc"><b>桂花糕</b><i></i><span>含</span><small>后山的桂花，自己腌的糖。</small></div>
+      <div class="item wrapc"><b>湖鱼小馄饨</b><i></i><span>含</span><small>鱼是早上从湖里捞的。馅料每日不同，请勿询问。</small></div>
+      <div class="item wrapc"><b>酒酿圆子</b><i></i><span>¥12</span><small>孩子们都喜欢。周家的两个小姑娘每人吃了两碗。</small></div>
+      <div class="item wrapc"><b>白粥配小菜</b><i></i><span>含</span><small>腌菜放了很多年，越放越香。</small></div>
+      <div class="item wrapc"><b data-alt="给她的那一份">第五份早饭</b><i></i><span>¥0</span><small>给多出来的那位。不用问是谁，她自己会来拿。</small></div>
+    </div>
+    <p class="menu-note">* 早饭按入住人数准备。我们数过了。</p>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section id="reviews">
+  <div class="wrap">
+    <div class="eyebrow">Reviews<em>住客评价</em></div>
+    <h2>他们都说，这里像家</h2>
+    <p class="sub">所有评价均来自真实入住的客人。有些客人至今仍在更新。</p>
+    <div class="score-box reveal">
+      <div class="big">5.1<small> / 5</small><div style="font-size:13px;color:var(--muted);font-family:var(--serif);margin-top:8px">共 <span id="review-count">9</span> 条评价</div></div>
+      <div class="bars">
+        <div><span>5 星</span><i style="--w:88%"></i><span>88%</span></div>
+        <div><span>4 星</span><i style="--w:6%"></i><span>6%</span></div>
+        <div><span>3 星</span><i style="--w:0%"></i><span>0%</span></div>
+        <div><span>2 星</span><i style="--w:0%"></i><span>0%</span></div>
+        <div><span>1 星</span><i style="--w:3%"></i><span>3%</span></div>
+        <div><span>6 星</span><i style="--w:100%;"></i><span>仅限留下的客人</span></div>
+      </div>
+    </div>
+    <div class="reviews" id="review-list">
+      <div class="review reveal"><div class="who"><div class="av" style="background:#c48b6a">林</div><div><b>林女士</b><small>2024-05-03 · 带孩子</small></div><span class="stars">★★★★★</span></div>
+        老板娘人特别好，早饭是现做的，桂花糕绝了。清晨湖上的雾很美，孩子玩得很开心，明年还来！
+        <div class="reply"><b>陈阿姨回复：</b>谢谢林女士～小姑娘真可爱，下次一定带她再来，我们给她留着位置。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#7f9a8f">杰</div><div><b>阿杰</b><small>2024-07-19 · 独自出行</small></div><span class="stars">★★★★★</span></div>
+        安静，真的很安静，晚上能听见湖水拍码头的声音。唯一的小问题：隔壁 4 号房半夜一直有人走来走去，前台说那间维修，没人住。
+        <div class="reply"><b>陈阿姨回复：</b>4 号房确实在维修，晚上没有人的。您听到的是湖水。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#8a86a8">吴</div><div><b>小吴</b><small>2024-08-11 · 情侣出游</small></div><span class="stars">★★★★★</span></div>
+        半夜醒来，看见窗外码头尽头站着一个人，一动不动对着湖。第二天问老板娘，她笑着说那是她先生，"他每天都去擦船"。挺浪漫的。
+        <div class="reply"><b>陈阿姨回复：</b>是呀，他很勤快的。下次来可以跟他打个招呼，他不太爱说话。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#b69a5b">周</div><div><b>周先生一家</b><small>2024-10-02 · 家庭出游</small></div><span class="stars">★★★★☆</span></div>
+        整体不错。扣一星是因为退房时老板娘坚持说我们来的时候是四个人，还多做了一份早饭。我们一家只有三口。
+        <div class="reply"><b>陈阿姨回复：</b>是四位呀，我数过的。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#5f7d86">K</div><div><b>摄影爱好者 Ken</b><small>2025-03-21 · 独自出行</small></div><span class="stars">★★★★★</span></div>
+        出片率极高。不过回家整理照片时发现，每一张里都有同一个人，一张比一张近。我拍的时候明明没看到她。最后一张是在我家楼下拍的。我没有拍过那张。</div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#b69a5b">周</div><div><b>周先生一家</b><small>2025-10-02 · 家庭出游</small></div><span class="stars">★★★★★</span></div>
+        今年又来了。四个人。女儿很喜欢她的新姐姐，两个人整晚都在码头上玩。新姐姐的衣服一直是湿的。
+        <div class="reply"><b>陈阿姨回复：</b>小姑娘们玩得开心就好。湖边风大，衣服是干不了的。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#555">?</div><div><b>匿名用户</b><small>2026-02-29</small></div><span class="stars">★</span></div>
+        不要订4号房。不要订4号房。不要订4号房。不要数楼梯。如果有人敲门敲了四下不要开门不要开门她会学你家人的声音我妈妈已经在门外叫了我三天了可是我妈妈去年就</div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#c48b6a">林</div><div><b>林女士</b><small>2026-11-14 · 仍在入住</small></div><span class="stars">★★★★★</span></div>
+        我还在这里。早饭很好吃。我想不起来怎么回家了，也想不起来孩子去哪了。陈阿姨说没关系，孩子在码头上玩，这里就是家。
+        <div class="reply"><b>陈阿姨回复：</b>对呀，这里就是家。</div></div>
+      <div class="review reveal"><div class="who"><div class="av" style="background:#3a1414">上</div><div><b>上一位住客</b><small><span class="today"></span> · 刚刚</small></div><span class="stars">★★★★★★</span></div>
+        如果你正在看这条评价，说明你已经往下翻得太远了。关掉这个页面。<b>不要看下面的照片。</b>如果你看了，至少别让它知道你看见了。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="eyebrow">Gallery<em>住客拍摄</em></div>
+    <h2>来自住客的照片</h2>
+    <p class="sub">全部为住客原图分享，未经任何修图。</p>
+    <div class="gallery">
+      <figure class="reveal"><div id="ph1"></div><figcaption><span>清晨的湖面 · 林女士 摄</span><time>2024-05-04</time></figcaption></figure>
+      <figure class="reveal"><div id="ph2"></div><figcaption><span>湖上起雾了 · Ken 摄</span><time>2025-03-20</time></figcaption></figure>
+      <figure class="reveal"><div id="ph3"></div><figcaption><span>码头 · 周先生 摄（拍的时候码头上没有人）</span><time>2025-10-01</time></figcaption></figure>
+      <figure class="reveal"><div id="ph4"></div><figcaption><span>走廊 · 阿杰 摄（半夜起来拍的，4 号房的门开着）</span><time>2024-07-19</time></figcaption></figure>
+      <figure class="wide reveal"><div id="ph5"></div><figcaption><span>4号房窗外 · 摄于今天</span><time id="ph5-time"></time></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOST & FOUND ============ -->
+<section id="lost">
+  <div class="wrap">
+    <div class="eyebrow">Lost &amp; Found<em>失物招领</em></div>
+    <h2>客人落下的东西</h2>
+    <p class="sub">以下物品由前台代为保管。失主可随时回来认领。我们一直等着。</p>
+    <div class="lost">
+      <div class="tag reveal"><span class="n">No.0412</span><b>儿童凉鞋（左脚）</b><small>拾于码头尽头 · 2024-10<br>一直是湿的</small></div>
+      <div class="tag reveal"><span class="n">No.0418</span><b>一副近视眼镜</b><small>拾于 3 号房 · 2025-01<br>镜片内侧有指纹</small></div>
+      <div class="tag reveal"><span class="n">No.0433</span><b>录音笔</b><small>拾于走廊 · 2025-04<br>最后一段：四下敲门声，然后是失主自己的声音在说"开门"</small></div>
+      <div class="tag reveal"><span class="n">No.0447</span><b>车钥匙（白色 SUV）</b><small>拾于餐厅 · 2024-05<br>车还停在停车场</small></div>
+      <div class="tag reveal"><span class="n">No.0451</span><b>一张全家福</b><small>拾于 4 号房 · 2026-01<br>照片里比失主说的多一个人</small></div>
+      <div class="tag reveal" id="lost-you"><span class="n">No.0452</span><b>……</b><small>正在登记</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section id="rules">
+  <div class="wrap">
+    <div class="eyebrow">House Rules<em>入住须知</em></div>
+    <h2>请您务必读完</h2>
+    <p class="sub">为了您和其他住客的安全，请遵守以下事项。<b>每一条都很重要。</b></p>
+    <div class="rules-wrap">
+      <ol class="rules">
+        <li class="reveal">入住时间为 14:00 之后，早餐 7:30 – 9:00，在一楼餐厅。</li>
+        <li class="reveal">民宿内禁止吸烟。请爱护湖边环境，垃圾请自行带走。</li>
+        <li class="reveal">冬季雾大，晚上九点后请勿独自前往码头。</li>
+        <li class="reveal">如需加床或增加入住人数，请提前告知前台。没有告知也没关系，我们会自己数。</li>
+        <li class="reveal">夜里听见码头有划水声，属正常现象，是老板在擦船。请不要开窗跟他打招呼。</li>
+        <li class="reveal bad">楼梯共十三级。如果您数出了十四级，请不要踩最后一级，原路退回房间，第二天早上再下楼。</li>
+        <li class="reveal bad">夜里若有人敲门，请数清次数。三下是前台。四下，不要开门，也不要回答。</li>
+        <li class="reveal bad">她会用您家人的声音叫您。您的家人不会在凌晨三点来到湖边。</li>
+        <li class="reveal bad">请勿与镜子里的住客交谈。如果镜子里的您先眨了眼，请立刻离开房间。</li>
+        <li class="reveal bad">早饭若多出一份，请端到 4 号房门口，不要自己吃，也不要看是谁拿走的。</li>
+        <li class="reveal bad">退房时请核对人数。来时几人，走时几人。</li>
+        <li class="reveal bad">多出来的那位，会留下来。少掉的那位，也是。</li>
+      </ol>
+      <div class="note reveal">
+        <h5>4 号房床底找到的纸条 · 字迹潦草</h5>
+        我已经数了十一天的楼梯，每天都多一级。<br>
+        她每天早上端来早饭，笑着问我："今天几个人？"<br>
+        我说一个。她就多放一份。<br>
+        <s>我不应该回答的。</s><br>
+        今天楼梯是二十四级。下面有人在叫我的名字，是我自己的声音。<br>
+        如果你看到这张纸条，不要
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section id="map">
+  <div class="wrap">
+    <div class="eyebrow">Getting Here<em>交通指南</em></div>
+    <h2>怎么来</h2>
+    <p class="sub">雾湖西岸 13 号。导航可能不准，请以本页为准。</p>
+    <div class="map-wrap">
+      <div class="map reveal" id="map-svg"></div>
+      <ul class="route reveal">
+        <li><b>自驾</b><span>城区出发约 2 小时，导航至「雾湖西岸 13 号」。最后 8 公里没有信号。</span></li>
+        <li><b>公交</b><span>汽车站乘 K13 路至终点站。末班车 17:30，返程无车。</span></li>
+        <li><b>步行</b><span>从终点站沿湖走 20 分钟。路上如果听到身后有脚步声，不要停，也不要回头。</span></li>
+        <li><b>离开</b><span id="route-leave">暂无路线。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ<em>常见问题</em></div>
+    <h2>您可能想问</h2>
+    <p class="sub">如果下面没有您要的答案，可以问右下角的陈阿姨。她一直在线。</p>
+    <div class="faq reveal">
+      <details><summary>可以带宠物吗？</summary><p>可以的。不过它们通常比人先察觉。如果它一直对着 4 号房叫，请不要责怪它。</p></details>
+      <details><summary>可以提前退房吗？</summary><p>系统暂不支持提前退房。也暂不支持按时退房。</p></details>
+      <details><summary>晚上可以去码头看星星吗？</summary><p>可以，但码头上如果已经有人，请不要走过去。码头只够站一个人。</p></details>
+      <details><summary>我住的房间楼上有脚步声，是谁？</summary><p>栖湖小筑只有一层。</p></details>
+      <details><summary>湖边手机信号好吗？</summary><p>不太好。如果您收到家人的消息让您开门，请先确认那是不是您的家人。</p></details>
+      <details><summary>为什么房价里没有写退房时间？</summary><p>因为用不上。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKING ============ -->
+<section id="book">
+  <div class="wrap">
+    <div class="eyebrow">Reservation<em>在线预订</em></div>
+    <h2>留一间房给你</h2>
+    <p class="sub">本月房间已基本订满。我们为您留了最后一间。</p>
+    <div class="book-wrap">
+      <div class="cal reveal">
+        <h5><span id="cal-title"></span><span style="color:var(--muted);font-size:12px">本月仅剩今天可订</span></h5>
+        <div class="grid" id="cal-grid"></div>
+        <div class="legend"><span>▢ 可订</span><span style="text-decoration:line-through">满房</span><span style="color:#a33">■ 已为您预留</span></div>
+      </div>
+      <form id="book-form" autocomplete="off" class="reveal">
+        <label>姓名<input id="f-name" placeholder="您的名字（我们会记住的）" maxlength="20" required></label>
+        <label>联系电话<input id="f-phone" placeholder="不填也没关系，我们会找到您" maxlength="20"></label>
+        <label>入住日期<input id="f-date" type="date"></label>
+        <label>入住人数
+          <select id="f-guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+          <span class="hint">已根据您的情况自动填写：您不是一个人来的。</span>
+        </label>
+        <label class="full">房型
+          <select id="f-room"><option>1号房 · 山景大床房（已满）</option><option>2号房 · 湖景双床房（已满）</option><option>3号房 · 阁楼亲子房（已满）</option><option selected>4号房 · 湖畔独立小屋</option></select>
+        </label>
+        <label class="full">备注<textarea id="f-note" placeholder="有什么需要我们注意的吗？比如，您睡觉时习惯背对着门吗？"></textarea></label>
+        <div class="full"><button class="btn" type="submit">确认预订</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENDING ============ -->
+<section class="ending" id="ending">
+  <div class="wrap" id="ending-lines"></div>
+  <button class="btn" id="checkout">办理退房</button>
+</section>
+<div class="eyes" id="eyes"><div class="eye"></div><div class="eye"></div></div>
+
+<!-- 在线客服 -->
+<div id="chat" class="min">
+  <div class="head" id="chat-head"><div class="dot">陈</div><div><b>陈阿姨</b><small id="chat-status">在线 · 通常几秒内回复</small></div><span class="x" id="chat-x">收起</span></div>
+  <div class="body" id="chat-body"></div>
+  <div class="chat-foot"><input id="chat-in" placeholder="说点什么……" maxlength="60"><button id="chat-send" type="button">发送</button></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div><h6>栖湖小筑</h6>雾湖西岸 13 号<br>一家开了二十年的家庭民宿。<br>我们记得每一位客人。</div>
+    <div><h6>联系</h6>电话：打不通<br>但我们会打给您<br>微信：qihu_13</div>
+    <div><h6>营业时间</h6>全年无休<br>前台 24 小时有人<br>一直有人</div>
+    <div class="copy">栖湖小筑 · © 2006 – <span id="year-end">∞</span></div>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
